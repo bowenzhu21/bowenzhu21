@@ -5,27 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bowen Zhu — Infra &amp; Agents Engineer</title>
   <style>
+    @font-face { font-family: Geist; src: url("assets/fonts/geist-sans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #14191b; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #14191b; font-family: Geist, sans-serif; }
     .banner { width: 100%; aspect-ratio: 40 / 9; position: relative; isolation: isolate; overflow: hidden;
       container-type: inline-size; background: #ead8b1; color: #1b2222; }
     .scene { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
     .banner::before { content: ""; position: absolute; inset: 0; z-index: -1;
-      background: linear-gradient(90deg, #f0e4cfe8 0%, #f4e5cfc9 21%, #f3e4cd70 39%, #f4dfbd00 63%); }
-    .signature { position: absolute; left: 5.15%; top: 48%; transform: translateY(-50%); }
-    h1 { display: flex; align-items: baseline; gap: 1.55cqw; margin: 0;
-      font: 600 8.35cqw/1.05 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.065em; }
+      background: linear-gradient(90deg, #f2e9dff0 0%, #f2e7d9c9 22%, #f5e9d777 39%, #f4dfbd00 62%); }
+    .signature { position: absolute; left: 5.15%; top: 49%; transform: translateY(-50%); }
+    h1 { display: flex; align-items: baseline; gap: 1.8cqw; margin: 0;
+      font-size: 8.35cqw; font-weight: 630; line-height: 1.1; letter-spacing: -.065em; }
     .word { display: inline-flex; }
-    .surname { font-family: Baskerville, "Baskerville Old Face", Georgia, serif; font-style: italic; font-weight: 500;
-      font-size: 1.11em; letter-spacing: -.055em; }
     .glyph { display: inline-block; position: relative; clip-path: inset(0 -.19em); }
     .model { visibility: hidden; }
     .reel, .face { display: block; position: absolute; inset: 0; }
     .reel { transform-origin: 50% 80%; }
     .face { height: 100%; clip-path: inset(0 -.19em); }
     .face.next { top: 100%; bottom: auto; }
-    .role { display: flex; align-items: center; gap: .85cqw; margin: 1cqw 0 0 .35cqw;
-      font: 500 2.14cqw/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .005em; }
+    .role { display: flex; align-items: center; gap: .85cqw; margin: .65cqw 0 0 .35cqw;
+      font-size: 2.22cqw; font-weight: 490; line-height: 1.2; letter-spacing: -.025em; }
     .role::before { content: ""; width: 2.2cqw; height: .18cqw; background: #a33c29; }
   </style>
 </head>
@@ -34,12 +33,12 @@
     <!-- Sunrise at Golden Gate Bridge, KEHN HERMANO: https://www.pexels.com/video/6657004/ -->
     <video class="scene" src="assets/golden-gate-loop.mp4" poster="assets/golden-gate-sunrise.webp" muted loop playsinline aria-hidden="true"></video>
     <div class="signature">
-      <h1 aria-label="Bowen Zhu"><span class="word" aria-hidden="true">Bowen</span><span class="word surname" aria-hidden="true">Zhu</span></h1>
+      <h1 aria-label="Bowen Zhu"><span class="word" aria-hidden="true">Bowen</span><span class="word" aria-hidden="true">Zhu</span></h1>
       <p class="role">Infra &amp; Agents Engineer</p>
     </div>
   </main>
   <script>
-    const duration = 5200;
+    const duration = 6400;
     const animations = [];
     let letterIndex = 0;
     for (const word of document.querySelectorAll(".word")) {
@@ -72,13 +71,13 @@
       }
     }
     const scene = document.querySelector("video");
-    async function frameAt(milliseconds, backdropTime = milliseconds) {
+    async function frameAt(milliseconds) {
       for (const animation of animations) {
         animation.pause();
         animation.currentTime = milliseconds;
       }
       scene.pause();
-      const seconds = backdropTime / 1000;
+      const seconds = milliseconds / 1000;
       if (Math.abs(scene.currentTime - seconds) > .0001) {
         const seek = new Promise(resolve => scene.addEventListener("seeked", resolve, {once: true}));
         scene.currentTime = seconds;
