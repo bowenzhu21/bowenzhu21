@@ -5,87 +5,244 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bowen Zhu — Infra &amp; Agents Engineer</title>
   <style>
-    @font-face { font-family: Geist; src: url("assets/fonts/geist-sans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+    @font-face {
+      font-family: Geist;
+      src: url("./assets/fonts/geist-sans.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #14191b; font-family: Geist, sans-serif; }
-    .banner { width: 100%; aspect-ratio: 40 / 9; position: relative; isolation: isolate; overflow: hidden;
-      container-type: inline-size; background: #ead8b1; color: #1b2222; }
-    .scene { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
-    .banner::before { content: ""; position: absolute; inset: 0; z-index: -1;
-      background: linear-gradient(90deg, #f2e9dff0 0%, #f2e7d9c9 22%, #f5e9d777 39%, #f4dfbd00 62%); }
-    .signature { position: absolute; left: 5.15%; top: 49%; transform: translateY(-50%); }
-    h1 { display: flex; align-items: baseline; gap: 1.8cqw; margin: 0;
-      font-size: 8.35cqw; font-weight: 630; line-height: 1.1; letter-spacing: -.065em; }
-    .word { display: inline-flex; }
-    .glyph { display: inline-block; position: relative; clip-path: inset(0 -.19em); }
-    .model { visibility: hidden; }
-    .reel, .face { display: block; position: absolute; inset: 0; }
-    .reel { transform-origin: 50% 80%; }
-    .face { height: 100%; clip-path: inset(0 -.19em); }
-    .face.next { top: 100%; bottom: auto; }
-    .role { display: flex; align-items: center; gap: .85cqw; margin: .65cqw 0 0 .35cqw;
-      font-size: 2.22cqw; font-weight: 490; line-height: 1.2; letter-spacing: -.025em; }
-    .role::before { content: ""; width: 2.2cqw; height: .18cqw; background: #a33c29; }
+    body { margin: 0; min-height: 100vh; display: grid; align-items: center; background: #11191b; }
+    main {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      aspect-ratio: 40 / 9;
+      overflow: hidden;
+      container-type: inline-size;
+      font-family: Geist, sans-serif;
+      color: #fcfaf6;
+    }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+    main::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(92deg, rgba(9,20,24,.89), rgba(9,20,24,.77) 21%,
+        rgba(10,19,21,.38) 39%, rgba(10,19,21,.07) 54%, transparent 68%);
+    }
+    header { position: absolute; left: 5.6%; top: 50.5%; transform: translateY(-50%); }
+    h1 { margin: 0; font-size: 7.65cqw; font-weight: 315; line-height: 1.04; letter-spacing: -.046em; white-space: pre; }
+    p {
+      display: flex;
+      align-items: center;
+      gap: .92cqw;
+      margin: .93cqw 0 0 .25cqw;
+      font-size: 2.28cqw;
+      font-weight: 425;
+      line-height: 1.17;
+      letter-spacing: -.02em;
+    }
+    p::before { content: ""; width: 2.05cqw; height: .13cqw; background: #f07751; }
   </style>
 </head>
 <body>
-  <main class="banner">
-    <!-- Sunrise at Golden Gate Bridge, KEHN HERMANO: https://www.pexels.com/video/6657004/ -->
-    <video class="scene" src="assets/golden-gate-loop.mp4" poster="assets/golden-gate-sunrise.webp" muted loop playsinline aria-hidden="true"></video>
-    <div class="signature">
-      <h1 aria-label="Bowen Zhu"><span class="word" aria-hidden="true">Bowen</span><span class="word" aria-hidden="true">Zhu</span></h1>
-      <p class="role">Infra &amp; Agents Engineer</p>
-    </div>
+  <main>
+    <canvas width="1280" height="288" aria-hidden="true"></canvas>
+    <header>
+      <h1>Bowen Zhu</h1>
+      <p>Infra &amp; Agents Engineer</p>
+    </header>
   </main>
+
   <script>
-    const duration = 6400;
-    const animations = [];
-    let letterIndex = 0;
-    for (const word of document.querySelectorAll(".word")) {
-      const letters = [...word.textContent];
-      word.replaceChildren();
-      for (const character of letters) {
-        const glyph = document.createElement("span");
-        glyph.className = "glyph";
-        glyph.innerHTML = '<span class="model"></span><span class="reel"><span class="face"></span><span class="face next"></span></span>';
-        for (const face of glyph.querySelectorAll(".model, .face")) face.textContent = character;
-        word.append(glyph);
-        const timing = {duration, delay: letterIndex++ * 78, iterations: Infinity, fill: "backwards"};
-        const roll = glyph.querySelector(".reel").animate([
-          {offset: 0, transform: "none"},
-          {offset: .17, transform: "none", easing: "cubic-bezier(.45,0,.9,.65)"},
-          {offset: .22, transform: "translateY(3%) skewY(-3deg)", easing: "cubic-bezier(.55,.02,.38,.98)"},
-          {offset: .39, transform: "translateY(-102%) skewY(1deg)", easing: "ease-out"},
-          {offset: .45, transform: "translateY(-100%)"},
-          {offset: 1, transform: "translateY(-100%)"}
-        ], timing);
-        const ink = glyph.querySelector(".next").animate([
-          {offset: 0, color: "#ac4c31"}, {offset: .285, color: "#ac4c31"},
-          {offset: .42, color: "#1b2222"}, {offset: 1, color: "#1b2222"}
-        ], timing);
-        const outgoing = glyph.querySelector(".face").animate([
-          {offset: 0, opacity: 1}, {offset: .355, opacity: 1},
-          {offset: .39, opacity: 0}, {offset: 1, opacity: 0}
-        ], timing);
-        animations.push(roll, ink, outgoing);
-      }
+    const canvas = document.querySelector("canvas");
+    const ctx = canvas.getContext("2d", {alpha: false});
+    const {width, height} = canvas;
+    const heading = document.querySelector("h1");
+    const loopSeconds = 8;
+    const laneY = 382;
+    const roadWidth = 96;
+    const roadHeight = 52;
+    const wideView = 2048;
+
+    async function loadImage(path) {
+      const image = new Image();
+      image.src = "./assets/aerial/" + path;
+      await image.decode();
+      return image;
     }
-    const scene = document.querySelector("video");
-    async function frameAt(milliseconds) {
-      for (const animation of animations) {
-        animation.pause();
-        animation.currentTime = milliseconds;
+
+    // Tile dimensions and road markings use the bridge photograph's coordinates.
+    function makeRoadTile(asphalt) {
+      const tile = document.createElement("canvas");
+      const density = 12;
+      tile.width = roadWidth * density;
+      tile.height = roadHeight * density;
+      const road = tile.getContext("2d");
+      road.scale(density, density);
+      road.fillStyle = "#56534f";
+      road.fillRect(0, 0, roadWidth, roadHeight);
+
+      road.save();
+      road.globalAlpha = .37;
+      for (const y of [0, 1]) {
+        for (const x of [0, 1]) {
+          road.save();
+          road.translate(x * roadWidth, y * roadHeight);
+          road.scale(x ? -1 : 1, y ? -1 : 1);
+          road.drawImage(asphalt, 0, 0, roadWidth / 2, roadHeight / 2);
+          road.restore();
+        }
       }
-      scene.pause();
-      const seconds = milliseconds / 1000;
-      if (Math.abs(scene.currentTime - seconds) > .0001) {
-        const seek = new Promise(resolve => scene.addEventListener("seeked", resolve, {once: true}));
-        scene.currentTime = seconds;
-        await seek;
+      road.restore();
+
+      const light = road.createLinearGradient(0, 0, 0, roadHeight);
+      light.addColorStop(0, "rgba(26,50,61,.37)");
+      light.addColorStop(.5, "rgba(33,49,53,.15)");
+      light.addColorStop(1, "rgba(155,126,98,.08)");
+      road.fillStyle = light;
+      road.fillRect(0, 0, roadWidth, roadHeight);
+      for (const center of [7, 18, 32, 45]) {
+        const wear = road.createLinearGradient(0, center - 3, 0, center + 3);
+        wear.addColorStop(0, "rgba(25,26,27,0)");
+        wear.addColorStop(.5, "rgba(25,26,27,.15)");
+        wear.addColorStop(1, "rgba(25,26,27,0)");
+        road.fillStyle = wear;
+        road.fillRect(0, center - 3, roadWidth, 6);
       }
+
+      road.fillStyle = "#c6aa6e";
+      road.fillRect(0, 24.55, roadWidth, .32);
+      road.fillRect(0, 25.23, roadWidth, .34);
+      road.fillStyle = "#c6c4ba";
+      for (const line of [12.4, 38.5]) {
+        for (let x = 4; x < roadWidth; x += 32) road.fillRect(x, line, 9.2, .42);
+      }
+      road.fillStyle = "#c9b486";
+      for (let x = 3; x < roadWidth; x += 24) road.fillRect(x, 25.07, .34, .12);
+
+      for (let x = -roadWidth; x <= 2 * roadWidth; x += 48) {
+        road.save();
+        road.translate(x, 0);
+        road.transform(1, 0, .47, 1, 0, 0);
+        const hangerShadow = road.createLinearGradient(-.48, 0, .48, 0);
+        hangerShadow.addColorStop(0, "rgba(16,27,32,0)");
+        hangerShadow.addColorStop(.42, "rgba(16,27,32,.24)");
+        hangerShadow.addColorStop(.60, "rgba(16,27,32,.24)");
+        hangerShadow.addColorStop(1, "rgba(16,27,32,0)");
+        road.fillStyle = hangerShadow;
+        road.fillRect(-.48, 0, .96, roadHeight);
+        road.restore();
+      }
+
+      const edge = road.createLinearGradient(0, 0, 0, roadHeight);
+      edge.addColorStop(0, "transparent");
+      edge.addColorStop(.1, "black");
+      edge.addColorStop(.92, "black");
+      edge.addColorStop(1, "transparent");
+      road.globalCompositeOperation = "destination-in";
+      road.fillStyle = edge;
+      road.fillRect(0, 0, roadWidth, roadHeight);
+      return tile;
     }
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) frameAt(0);
-    else scene.play().catch(() => {});
+
+    function makeCarShadow(car) {
+      const silhouette = document.createElement("canvas");
+      silhouette.width = car.width;
+      silhouette.height = car.height;
+      const shadow = silhouette.getContext("2d");
+      shadow.drawImage(car, 0, 0);
+      shadow.globalCompositeOperation = "source-in";
+      shadow.fillStyle = "#0a1318";
+      shadow.fillRect(0, 0, car.width, car.height);
+      return silhouette;
+    }
+
+    let bridge, car, roadTile, carShadow;
+    const prepared = Promise.all(["bridge.webp", "car.webp", "asphalt.webp"].map(loadImage))
+      .then(([bridgeImage, carImage, asphalt]) => {
+        bridge = bridgeImage;
+        car = carImage;
+        roadTile = makeRoadTile(asphalt);
+        carShadow = makeCarShadow(car);
+      });
+
+    function smoothStep(value) {
+      const t = Math.max(0, Math.min(1, value));
+      return t * t * (3 - 2 * t);
+    }
+
+    function frameAt(seconds) {
+      const progress = (seconds % loopSeconds) / loopSeconds;
+      const rise = smoothStep((Math.min(progress, 1 - progress) - .065) / .385);
+      const viewWidth = 59 * Math.pow(wideView / 59, rise);
+      const scale = width / viewWidth;
+      // Four full road tiles per lap keep the pavement continuous at the loop seam.
+      const carX = 1088 + 4 * roadWidth * progress;
+      const wideAngle = -2 * Math.PI / 180;
+      const dx = carX - 1085;
+      const dy = laneY - 240;
+      const wideX = .5 + (dx * Math.cos(wideAngle) - dy * Math.sin(wideAngle)) / wideView;
+      const wideY = .5 + (dx * Math.sin(wideAngle) + dy * Math.cos(wideAngle)) / (wideView * height / width);
+      const screenX = width * (.735 * (1 - rise) + wideX * rise);
+      const screenY = height * (.54 * (1 - rise) + wideY * rise);
+
+      ctx.fillStyle = "#194f50";
+      ctx.fillRect(0, 0, width, height);
+      ctx.save();
+      ctx.translate(screenX, screenY);
+      ctx.scale(scale, scale);
+      ctx.rotate((-8 + 6 * rise) * Math.PI / 180);
+      ctx.translate(-carX, -laneY);
+      ctx.imageSmoothingQuality = "high";
+
+      // Extend the water at the top edge where the wide camera tilts past the photograph.
+      ctx.save();
+      ctx.scale(1, -1);
+      ctx.drawImage(bridge, 0, 0, bridge.width, 100, 0, 0, bridge.width, 100);
+      ctx.restore();
+      ctx.drawImage(bridge, 0, 0);
+
+      const roadDetail = 1 - smoothStep((viewWidth - 125) / 320);
+      if (roadDetail > 0) {
+        ctx.globalAlpha = roadDetail;
+        const firstTile = Math.floor((carX - viewWidth) / roadWidth) * roadWidth;
+        for (let x = firstTile; x < carX + viewWidth; x += roadWidth) {
+          ctx.drawImage(roadTile, x, 350, roadWidth, roadHeight);
+        }
+      }
+
+      const carWidth = 15.7;
+      const carHeight = carWidth * car.height / car.width;
+      const left = -carWidth / 2;
+      const top = -carHeight / 2;
+      ctx.translate(carX, laneY);
+      ctx.globalAlpha = .32;
+      ctx.drawImage(carShadow, left + .18, top + .64, carWidth, carHeight);
+      ctx.globalAlpha = .17;
+      ctx.drawImage(carShadow, left + .22, top + .9, carWidth, carHeight);
+      ctx.globalAlpha = 1;
+      ctx.drawImage(car, left, top, carWidth, carHeight);
+      ctx.restore();
+
+      heading.style.letterSpacing = (-.046 + rise * .009) + "em";
+    }
+
+    async function play() {
+      await Promise.all([prepared, document.fonts.ready]);
+      frameAt(0);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const startTime = performance.now();
+      function animate(time) {
+        frameAt((time - startTime) / 1000);
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    }
+    play();
   </script>
 </body>
 </html>
