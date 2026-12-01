@@ -23,17 +23,15 @@
       font-family: Geist, sans-serif;
       color: #fcfaf6;
     }
-    canvas { background: #475f64; position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+    video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
     main::after {
       content: "";
       position: absolute;
       inset: 0;
       z-index: -1;
       background: linear-gradient(92deg, rgba(9,20,24,.89), rgba(9,20,24,.77) 21%,
-        rgba(10,19,21,.38) 39%, rgba(10,19,21,.07) 54%, transparent 68%);
+        rgba(10,19,21,.56) 40%, rgba(10,19,21,.07) 54%, transparent 68%);
     }
-    main { background: #26373a url("./assets/aerial/chase-cover.webp") center / cover no-repeat; }
-    main:not(.playing) canvas, main:not(.playing) header, main:not(.playing)::after { opacity: 0; }
     header { position: absolute; left: 5.6%; top: 50.5%; transform: translateY(-50%); }
     h1 { margin: 0; font-size: 7.65cqw; font-weight: 315; line-height: 1.04; letter-spacing: -.046em; white-space: pre; }
     p {
@@ -51,179 +49,26 @@
 </head>
 <body>
   <main>
-    <canvas width="1280" height="288" aria-hidden="true"></canvas>
+    <!-- Footage: Sunrise at Golden Gate Bridge by KEHN HERMANO, https://www.pexels.com/video/sunrise-at-golden-gate-bridge-6657004/ -->
+    <video src="./assets/scenic/golden-gate-sunrise.mp4" poster="./assets/scenic/sunrise-still.webp" muted loop playsinline aria-hidden="true"></video>
     <header>
       <h1>Bowen Zhu</h1>
       <p>Infra &amp; Agents Engineer</p>
     </header>
   </main>
-
-  <script src="./assets/aerial/chase-road.js"></script>
-  <script src="./assets/aerial/chase-rail.js"></script>
   <script>
-    const canvas = document.querySelector("canvas");
-    const ctx = canvas.getContext("2d", {alpha: false});
-    const {width, height} = canvas;
-    ctx.imageSmoothingQuality = "high";
-    const loopSeconds = 8;
-    const tau = Math.PI * 2;
-    const mix = (a, b, k) => a + (b - a) * k;
-
-    async function image(name) {
-      const img = new Image();
-      img.src = "./assets/aerial/" + name;
-      await img.decode();
-      return img;
-    }
-
-    let bay, car, road, carLayer, paint, silhouette;
-    const prepared = Promise.all(["marin-bay.webp", "458-rear-quarter.webp", "road-surface.webp"].map(image))
-      .then(([coast, vehicle, asphalt]) => {
-        bay = coast;
-        car = vehicle;
-        road = makeRoadRenderer(asphalt);
-        carLayer = document.createElement("canvas");
-        carLayer.width = car.width;
-        carLayer.height = car.height;
-        paint = carLayer.getContext("2d");
-        silhouette = document.createElement("canvas");
-        silhouette.width = car.width;
-        silhouette.height = car.height;
-        const ink = silhouette.getContext("2d");
-        ink.drawImage(car,0,0);
-        ink.globalCompositeOperation = "source-in";
-        ink.fillStyle = "#242127";
-        ink.fillRect(0,0,car.width,car.height);
-      });
-
-    function cameraAt(t) {
-      const a = tau * t;
-      const rise = .5 - .5 * Math.cos(a);
-      return {
-        x: width * (.722 - .046 * rise + .013 * Math.sin(a)),
-        y: height * (.635 + .062 * rise + .008 * Math.sin(2*a)),
-        vx: mix(1480, 1227, rise) + 6 * Math.sin(a),
-        vy: mix(-50, 70, rise) + 3 * Math.sin(a),
-        depth: mix(8.65, 15.4, rise),
-        focal: 855,
-        size: 358 * 8.65 / mix(8.65, 15.4, rise)
-      };
-    }
-
-    function drawVehicle(camera, travel) {
-      const w = camera.size;
-      const h = w * car.height / car.width;
-      ctx.save();
-      ctx.translate(camera.x, camera.y);
-      const laneAngle = Math.atan2(camera.vy-camera.y, camera.vx-camera.x);
-      ctx.rotate(laneAngle + .635);
-      ctx.translate(-w*.53,-h*.69);
-
-      // Project the body silhouette down and away from the afternoon sun.
-      ctx.save();
-      ctx.translate(w*.10,h*.255);
-      ctx.scale(.93,.77);
-      ctx.filter = "blur(" + (w*.010) + "px)";
-      ctx.globalAlpha = .51;
-      ctx.drawImage(silhouette,0,0,w,h);
-      ctx.restore();
-
-      ctx.save();
-      ctx.translate(w*.56, h*.70);
-      ctx.rotate(-.54);
-      ctx.scale(w*.52, h*.22);
-      const shadow = ctx.createRadialGradient(0,0,0,0,0,1);
-      shadow.addColorStop(0,"rgba(17,20,23,.78)");
-      shadow.addColorStop(.6,"rgba(18,20,23,.56)");
-      shadow.addColorStop(1,"rgba(20,23,25,0)");
-      ctx.fillStyle = shadow;
-      ctx.fillRect(-1,-1,2,2);
-      ctx.restore();
-
-      for (const [x,y] of [[.466,.971],[.90,.495]]) {
-        ctx.save();
-        ctx.translate(x*w,y*h);
-        ctx.rotate(-.55);
-        ctx.scale(.061*w,.020*h);
-        const contact = ctx.createRadialGradient(0,0,0,0,0,1);
-        contact.addColorStop(0,"rgba(16,18,19,.86)");
-        contact.addColorStop(1,"rgba(22,23,24,0)");
-        ctx.fillStyle = contact;
-        ctx.fillRect(-1,-1,2,2);
-        ctx.restore();
+    const clip = document.querySelector("video");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    function syncPlayback() {
+      if (reducedMotion.matches) {
+        clip.pause();
+        clip.currentTime = 0;
+      } else {
+        clip.play().catch(() => {});
       }
-
-      paint.clearRect(0, 0, car.width, car.height);
-      paint.drawImage(car,0,0);
-      // The wheels retain their stationary calipers while highlights turn on the rims.
-      for (const [x,y,rx,ry] of [[457,547,67,36],[863,249,52,22]]) {
-        paint.save();
-        paint.translate(x,y);
-        paint.rotate(-1.10);
-        paint.scale(rx,ry);
-        paint.clip(new Path2D("M 0.88 0 A 0.88 0.88 0 1 0 -0.88 0 A 0.88 0.88 0 1 0 0.88 0"));
-        paint.rotate(travel/96*tau*7);
-        paint.strokeStyle = "rgba(233,230,218,.13)";
-        paint.lineWidth = .055;
-        for(let j=0;j<5;j++) {
-          paint.rotate(tau/5);
-          paint.beginPath();paint.moveTo(.29,0);paint.quadraticCurveTo(.58,.05,.85,.22);paint.stroke();
-        }
-        paint.restore();
-      }
-      const phase = ((travel - 12 - 11.82*.64 + 12) % 24 + 24) % 24 - 12;
-      if (Math.abs(phase) < 4.7) {
-        paint.save();
-        paint.globalCompositeOperation = "source-atop";
-        const fraction = .50 - phase / 4.8;
-        const x = fraction*car.width;
-        const band = paint.createLinearGradient(x-62,0,x+62,49);
-        band.addColorStop(0,"rgba(18,29,45,0)");
-        band.addColorStop(.41,"rgba(17,31,48,.32)");
-        band.addColorStop(.61,"rgba(17,31,48,.32)");
-        band.addColorStop(1,"rgba(18,29,45,0)");
-        paint.fillStyle = band;
-        paint.fillRect(0,0,car.width,car.height);
-        paint.restore();
-      }
-      ctx.drawImage(carLayer,0,0,w,h);
-      ctx.restore();
     }
-
-    function frameAt(seconds) {
-      const t = ((seconds % loopSeconds) + loopSeconds) % loopSeconds / loopSeconds;
-      const travel = 96*t;
-      const c = cameraAt(t);
-      const project = (s, l, h=0) => {
-        const z = c.depth + s - travel - .85*l;
-        return {
-          x: c.vx + ((c.x-c.vx)*c.depth + c.focal*l) / z,
-          y: c.vy + ((c.y-c.vy)*c.depth - 540*h) / z,
-          z
-        };
-      };
-      const scale = .75;
-      ctx.fillStyle = "#879eaa";
-      ctx.fillRect(0,0,width,height);
-      ctx.drawImage(bay,c.vx-2085*scale,c.vy-242*scale,bay.width*scale,bay.height*scale);
-      road(ctx,c,travel);
-      drawBridgeRail(ctx,project,travel);
-      drawVehicle(c,travel);
-    }
-
-    async function play() {
-      await Promise.all([prepared, document.fonts.ready]);
-      frameAt(0);
-      document.querySelector("main").classList.add("playing");
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const startTime = performance.now();
-      function animate(time) {
-        frameAt((time-startTime)/1000);
-        requestAnimationFrame(animate);
-      }
-      requestAnimationFrame(animate);
-    }
-    play().catch(error => console.warn("Showing the banner cover.", error));
+    syncPlayback();
+    reducedMotion.addEventListener("change", syncPlayback);
   </script>
 </body>
 </html>

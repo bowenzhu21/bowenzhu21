@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/aerial/chase-cover.webp" />
-    <source type="image/webp" srcset="./assets/golden-gate-tracking.webp" />
-    <img src="./assets/golden-gate-tracking.gif" alt="Bowen Zhu — Infra &amp; Agents Engineer. A drone follows a red Ferrari 458 along the Golden Gate Bridge, pulling back toward the bay and returning to the car." width="100%" />
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/scenic/sunrise-cover.webp" />
+    <source type="image/webp" srcset="./assets/scenic/sunrise-banner.webp" />
+    <img src="./assets/scenic/sunrise-banner.gif" alt="Bowen Zhu — Infra &amp; Agents Engineer. The sun rises beside a Golden Gate Bridge tower over San Francisco Bay." width="100%" />
   </picture>
 </p>
