@@ -1,128 +1,92 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bowen Zhu Typewriter</title>
-    <style>
-      :root {
-        color-scheme: dark;
-        --bg: #05070d;
-        --text: #ffffff;
-        --muted: #d7e7f5;
-        --cursor: #ffffff;
-        --characters: 9;
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bowen Zhu — Infra &amp; Agents Engineer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #14191b; }
+    .banner { width: 100%; aspect-ratio: 40 / 9; position: relative; isolation: isolate; overflow: hidden;
+      container-type: inline-size; background: #ead8b1; color: #1b2222; }
+    .scene { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
+    .banner::before { content: ""; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(90deg, #f0e4cfe8 0%, #f4e5cfc9 21%, #f3e4cd70 39%, #f4dfbd00 63%); }
+    .signature { position: absolute; left: 5.15%; top: 48%; transform: translateY(-50%); }
+    h1 { display: flex; align-items: baseline; gap: 1.55cqw; margin: 0;
+      font: 600 8.35cqw/1.05 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.065em; }
+    .word { display: inline-flex; }
+    .surname { font-family: Baskerville, "Baskerville Old Face", Georgia, serif; font-style: italic; font-weight: 500;
+      font-size: 1.11em; letter-spacing: -.055em; }
+    .glyph { display: inline-block; position: relative; clip-path: inset(0 -.19em); }
+    .model { visibility: hidden; }
+    .reel, .face { display: block; position: absolute; inset: 0; }
+    .reel { transform-origin: 50% 80%; }
+    .face { height: 100%; clip-path: inset(0 -.19em); }
+    .face.next { top: 100%; bottom: auto; }
+    .role { display: flex; align-items: center; gap: .85cqw; margin: 1cqw 0 0 .35cqw;
+      font: 500 2.14cqw/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .005em; }
+    .role::before { content: ""; width: 2.2cqw; height: .18cqw; background: #a33c29; }
+  </style>
+</head>
+<body>
+  <main class="banner">
+    <!-- Sunrise at Golden Gate Bridge, KEHN HERMANO: https://www.pexels.com/video/6657004/ -->
+    <video class="scene" src="assets/golden-gate-loop.mp4" poster="assets/golden-gate-sunrise.webp" muted loop playsinline aria-hidden="true"></video>
+    <div class="signature">
+      <h1 aria-label="Bowen Zhu"><span class="word" aria-hidden="true">Bowen</span><span class="word surname" aria-hidden="true">Zhu</span></h1>
+      <p class="role">Infra &amp; Agents Engineer</p>
+    </div>
+  </main>
+  <script>
+    const duration = 5200;
+    const animations = [];
+    let letterIndex = 0;
+    for (const word of document.querySelectorAll(".word")) {
+      const letters = [...word.textContent];
+      word.replaceChildren();
+      for (const character of letters) {
+        const glyph = document.createElement("span");
+        glyph.className = "glyph";
+        glyph.innerHTML = '<span class="model"></span><span class="reel"><span class="face"></span><span class="face next"></span></span>';
+        for (const face of glyph.querySelectorAll(".model, .face")) face.textContent = character;
+        word.append(glyph);
+        const timing = {duration, delay: letterIndex++ * 78, iterations: Infinity, fill: "backwards"};
+        const roll = glyph.querySelector(".reel").animate([
+          {offset: 0, transform: "none"},
+          {offset: .17, transform: "none", easing: "cubic-bezier(.45,0,.9,.65)"},
+          {offset: .22, transform: "translateY(3%) skewY(-3deg)", easing: "cubic-bezier(.55,.02,.38,.98)"},
+          {offset: .39, transform: "translateY(-102%) skewY(1deg)", easing: "ease-out"},
+          {offset: .45, transform: "translateY(-100%)"},
+          {offset: 1, transform: "translateY(-100%)"}
+        ], timing);
+        const ink = glyph.querySelector(".next").animate([
+          {offset: 0, color: "#ac4c31"}, {offset: .285, color: "#ac4c31"},
+          {offset: .42, color: "#1b2222"}, {offset: 1, color: "#1b2222"}
+        ], timing);
+        const outgoing = glyph.querySelector(".face").animate([
+          {offset: 0, opacity: 1}, {offset: .355, opacity: 1},
+          {offset: .39, opacity: 0}, {offset: 1, opacity: 0}
+        ], timing);
+        animations.push(roll, ink, outgoing);
       }
-
-      * {
-        box-sizing: border-box;
+    }
+    const scene = document.querySelector("video");
+    async function frameAt(milliseconds, backdropTime = milliseconds) {
+      for (const animation of animations) {
+        animation.pause();
+        animation.currentTime = milliseconds;
       }
-
-      body {
-        min-height: 100vh;
-        margin: 0;
-        display: grid;
-        place-items: center;
-        background: var(--bg);
-        color: var(--text);
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      scene.pause();
+      const seconds = backdropTime / 1000;
+      if (Math.abs(scene.currentTime - seconds) > .0001) {
+        const seek = new Promise(resolve => scene.addEventListener("seeked", resolve, {once: true}));
+        scene.currentTime = seconds;
+        await seek;
       }
-
-      .header {
-        position: relative;
-        width: min(92vw, 1200px);
-        aspect-ratio: 16 / 3;
-        display: grid;
-        place-items: center;
-        text-align: center;
-        background: var(--bg);
-        overflow: hidden;
-      }
-
-      .background-video {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-
-      .content {
-        position: relative;
-        z-index: 1;
-        display: grid;
-        justify-items: center;
-      }
-
-      .title {
-        font-size: clamp(2.5rem, 7vw, 5rem);
-        font-weight: 400;
-        line-height: 1.1;
-        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-      }
-
-      .title-shell {
-        width: calc(var(--characters) * 1ch + 2px);
-        margin: 0 auto;
-        text-align: left;
-      }
-
-      .typewriter {
-        box-sizing: content-box;
-        display: block;
-        white-space: nowrap;
-        overflow: hidden;
-        border-right: 2px solid var(--cursor);
-        width: 0;
-        animation:
-          typing 5.2s steps(9, end) infinite,
-          blink 0.7s step-end infinite;
-      }
-
-      .subtitle {
-        margin: 0.5rem 0 0;
-        color: var(--muted);
-        font-family: Arial, Helvetica, sans-serif;
-        font-size: clamp(1rem, 2.2vw, 1.5rem);
-        font-weight: 400;
-        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-      }
-
-      @keyframes typing {
-        0%,
-        10% {
-          width: 0;
-        }
-
-        46%,
-        72% {
-          width: 9ch;
-        }
-
-        92%,
-        100% {
-          width: 0;
-        }
-      }
-
-      @keyframes blink {
-        50% {
-          border-color: transparent;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <main class="header">
-      <video class="background-video" autoplay muted loop playsinline aria-hidden="true">
-        <source src="./assets/portfolio-bg.mov" type="video/quicktime" />
-      </video>
-      <div class="content">
-        <div class="title-shell">
-          <div class="title typewriter">Bowen Zhu</div>
-        </div>
-        <p class="subtitle">AI Software Engineering</p>
-      </div>
-    </main>
-  </body>
+    }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) frameAt(0);
+    else scene.play().catch(() => {});
+  </script>
+</body>
 </html>
